@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E8875F">
+<title>Racha · sorteio de times</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23E8875F' stroke='%232B1B14' stroke-width='8'/><path d='M50 4c-14 16-14 76 0 92M8 38c22 10 62 10 84 0' fill='none' stroke='%232B1B14' stroke-width='7'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF5F0; --ink:#2B1B14; --mute:#7A655B; --line:#EFE2D9; --soft:#F3E6DC; --dot:#E6D5CA;
+  --salmon:oklch(0.75 0.15 42); --salmon-d:oklch(0.58 0.15 38); --salmon-l:oklch(0.82 0.12 55);
+  --pop:cubic-bezier(.2,.9,.3,1.3);
+  --display:'Bricolage Grotesque',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;
+  background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:22px 22px;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;-webkit-user-select:none;user-select:none}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--salmon-d);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--display);margin:0}
+
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(12px,3vw,32px);padding-bottom:calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(14px,2.5vw,20px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(14px,2.5vw,20px);align-items:start}
+
+/* herói */
+.hero{background:var(--salmon);border-radius:28px;padding:clamp(22px,5vw,48px);display:flex;flex-direction:column;gap:18px;overflow:hidden;position:relative;isolation:isolate}
+.hero>*{position:relative}
+.blob{position:absolute!important;border-radius:50%;z-index:-1;animation:float 9s ease-in-out infinite}
+.blob.a{right:-70px;top:-70px;width:260px;height:260px;background:var(--salmon-l);opacity:.7}
+.blob.b{right:90px;bottom:-110px;width:200px;height:200px;background:oklch(0.68 0.16 32);opacity:.5;animation-delay:-4s;animation-duration:11s}
+.ball{position:absolute!important;right:clamp(16px,6vw,70px);top:clamp(18px,5vw,48px);width:clamp(46px,9vw,74px);z-index:-1;animation:bounce 2.6s cubic-bezier(.5,0,.5,1) infinite}
+.ball svg{display:block;width:100%;animation:spin 6s linear infinite}
+.kicker{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.hero h1{font-weight:800;font-size:clamp(38px,8vw,84px);line-height:.95;letter-spacing:-.03em;text-wrap:balance;max-width:14ch;overflow-wrap:anywhere}
+.hero p{margin:0;font-weight:500;max-width:46ch}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-right:clamp(56px,10vw,100px)}
+.code{display:inline-block;font-family:var(--display);font-weight:800;letter-spacing:.12em;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:8px;margin-left:4px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);font-weight:700;font-size:15px;transition:background .2s,color .2s,transform .15s}
+.pill:active{transform:scale(.95)}
+.pill.on,.pill.dark{background:var(--ink);color:var(--bg)}
+
+/* cards */
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.card{animation:rise .5s var(--pop) backwards}
+.card:nth-of-type(2){animation-delay:.08s}
+.card h2,.panel h2{font-size:26px;font-weight:700}
+.row-between{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mute{color:var(--mute)}
+.small{font-size:13px}
+.field{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);padding:0 16px;font-size:16px;outline:none;background:var(--bg);transition:border-color .2s}
+.field:focus{border-color:var(--salmon)}
+.field.codein{font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+.btn{height:48px;padding:0 20px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.96)}
+.big{min-height:64px;border-radius:18px;background:var(--salmon);color:var(--ink);font-family:var(--display);font-weight:800;font-size:22px;box-shadow:0 6px 0 var(--salmon-d);transition:transform .12s,box-shadow .12s}
+.big:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--salmon-d)}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--salmon-d)}
+.big.rolling{animation:wiggle .35s ease-in-out infinite}
+.link{min-height:44px;color:var(--mute);font-weight:700;font-size:14px;text-decoration:underline;align-self:flex-start}
+.link.danger{color:#fff;background:oklch(0.55 0.18 28);text-decoration:none;padding:0 14px;border-radius:999px;animation:wiggle .3s ease-in-out 2}
+
+.levels{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.levels .lv{display:flex;gap:6px;flex:1}
+.lv button{width:44px;height:44px;border-radius:12px;background:var(--soft);font-weight:700;font-size:16px;transition:background .15s,transform .15s}
+.lv button.on{background:var(--salmon);transform:translateY(-2px)}
+.label{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+
+.list{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow:auto;overscroll-behavior:contain}
+.prow{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--bg)}
+.prow .nm{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:4px;align-items:center;height:44px;padding:0 10px;border-radius:10px}
+.dots:hover,.x:hover{background:var(--soft)}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--dot);transition:background .2s}
+.dots i.on{background:var(--salmon)}
+.x{width:44px;height:44px;border-radius:10px;font-size:22px;color:var(--mute)}
+.empty{padding:22px;border:2px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center}
+
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;background:var(--bg);border-radius:16px}
+.set b{display:block}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;background:#fff;font-size:22px;font-weight:700}
+.step button:active{transform:scale(.92)}
+.step span{min-width:48px;text-align:center;font-family:var(--display);font-weight:700;font-size:24px;font-variant-numeric:tabular-nums}
+
+/* times */
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.team{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.thead{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.thead span:first-child{font-family:var(--display);font-weight:800;font-size:24px}
+.tag{font-weight:700;font-size:13px;background:var(--ink);color:var(--bg);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.tbody{padding:14px;display:flex;flex-direction:column;gap:6px}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:500}
+button.chip{width:100%;text-align:left;min-height:44px;transition:background .2s,color .2s,transform .15s,outline-color .2s;outline:2px dashed transparent;outline-offset:-2px}
+button.chip:hover{background:var(--soft)}
+button.chip:active{transform:scale(.97)}
+.chip.picked,.chip.picked:hover{background:var(--ink);color:var(--bg);transform:scale(1.03)}
+.chip.can{outline-color:var(--salmon);animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(3px)}}
+.chip span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.section-title{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em}
+
+.dark{background:var(--ink);color:var(--bg);border:none}
+.pill.ghost{border-color:var(--salmon);color:var(--salmon-l);background:transparent}
+.pill.ghost:hover{background:var(--salmon);color:var(--ink)}
+.matches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;perspective:600px}
+.match{min-height:64px;border-radius:16px;border:2px solid transparent;background:#3A2820;color:var(--bg);display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;font-family:var(--display);font-weight:700;font-size:19px;flex-wrap:wrap}
+.match.on{border-color:var(--salmon)}
+.match span{color:var(--ink);padding:6px 14px;border-radius:999px}
+.match em{color:var(--bg);opacity:.7;font-style:normal;font-size:15px;padding:0}
+
+.timer{font-family:var(--display);font-weight:800;font-size:clamp(36px,7vw,52px);font-variant-numeric:tabular-nums;line-height:1;padding:6px 16px;border-radius:16px;background:var(--bg)}
+.timer.up{background:var(--salmon)}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.outline{min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:15px}
+.winner{border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.winner span{font-family:var(--display);font-weight:800;font-size:clamp(22px,4vw,30px)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.game{border-radius:20px;background:var(--bg);overflow:hidden}
+.ghead{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ghead>span{font-family:var(--display);font-weight:800;font-size:22px}
+.score{display:flex;align-items:center;gap:8px}
+.score button{width:44px;height:44px;border-radius:12px;border:2px solid var(--ink);font-size:22px;font-weight:700}
+.score button.plus{background:var(--ink);color:var(--bg)}
+.score b{min-width:64px;text-align:center;font-family:var(--display);font-weight:800;font-size:52px;line-height:1;font-variant-numeric:tabular-nums;display:inline-block}
+.gbody{padding:12px;display:flex;flex-direction:column;gap:6px}
+.gp{display:flex;align-items:center;gap:4px;padding:2px 2px 2px 12px;background:#fff;border-radius:12px}
+.gp span{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp b{min-width:28px;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.gp button{width:44px;height:44px;border-radius:10px;font-size:20px;color:var(--mute)}
+.gp button.plus{background:var(--soft);color:var(--ink);font-weight:700}
+.gp button:active,.score button:active{transform:scale(.9)}
+
+details.hist{border-radius:16px;background:var(--bg)}
+details.hist summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;min-height:52px}
+details.hist summary::-webkit-details-marker{display:none}
+details.hist summary::after{content:'+';font-family:var(--display);font-size:22px;transition:transform .25s}
+details.hist[open] summary::after{transform:rotate(45deg)}
+details.hist .tl{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+details.hist .tl div{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.sw{flex:none;width:12px;height:12px;border-radius:4px;transform:translateY(1px)}
+.recent{display:flex;flex-direction:column;gap:6px}
+.recent button{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:var(--bg);font-weight:700;text-align:left;min-height:52px;transition:background .15s}
+.recent button:hover{background:var(--soft)}
+.recent .code{font-size:14px}
+.foot{text-align:center;font-size:13px;color:var(--mute);padding:8px 16px}
+
+dialog.show{border:none;padding:0;background:var(--salmon);color:var(--ink);border-radius:28px;width:min(760px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain}
+dialog.show::backdrop{background:#2b1b14b3;backdrop-filter:blur(4px)}
+dialog.show[open]{animation:rise .45s var(--pop)}
+.show-in{padding:clamp(20px,5vw,40px);display:flex;flex-direction:column;gap:18px;position:relative;isolation:isolate;overflow:hidden;min-height:100%}
+.show h2{font-size:clamp(34px,7vw,60px);font-weight:800;line-height:.95;letter-spacing:-.03em;overflow-wrap:anywhere;padding-right:40px}
+.show-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.st{background:#fff;border-radius:20px;overflow:hidden}
+.st h3{padding:12px 16px;font-size:24px;font-weight:800}
+.st ol{margin:0;padding:12px 16px 16px;list-style:none;display:flex;flex-direction:column;gap:8px;font-weight:500;font-size:18px}
+.st li{overflow-wrap:anywhere}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.acts .pill{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.acts .pill.dark{color:var(--bg)}
+.close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:24px;line-height:1;z-index:1}
+@media print{
+  body>main,#toast,.cf,.acts,.close,.blob{display:none!important}
+  body{background:#fff}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  dialog.show{position:static;width:100%;max-height:none;overflow:visible;border-radius:0;animation:none}
+  dialog.show::backdrop{display:none}
+  .st{break-inside:avoid;border:1px solid var(--line)}
+}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px #2b1b1440;z-index:60;max-width:calc(100% - 32px);width:max-content;text-align:center}
+.cf{position:fixed;top:55vh;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:50}
+.spin{display:inline-block;animation:spin .6s linear infinite}
+
+@keyframes float{50%{transform:translate(-14px,12px) scale(1.06)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes wiggle{25%{transform:rotate(-2deg) scale(1.02)}75%{transform:rotate(2deg) scale(1.02)}}
+
+@media (max-width:480px){
+  .hero{border-radius:22px}
+  .card,.panel{border-radius:20px}
+  .score b{font-size:42px;min-width:52px}
+  .levels .lv{flex-basis:100%;justify-content:space-between}
+  .levels .btn{flex:1}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ENTRADA -->
+<main id="home" class="wrap">
+  <header class="hero">
+    <div class="blob a"></div><div class="blob b"></div>
+    <div class="ball" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FBF5F0" stroke="#2B1B14" stroke-width="6"/><path d="M50 5c-15 18-15 72 0 90M8 36c22 11 62 11 84 0M14 74c20-12 52-12 72 0" fill="none" stroke="#2B1B14" stroke-width="5"/></svg></div>
+    <div class="kicker">Racha · sorteio de times</div>
+    <h1>Times justos, jogo bom.</h1>
+    <p>Cria o grupo da galera, cadastra quem joga e sorteia. Quem tiver o código vê tudo.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Novo grupo</h2>
+      <form id="createForm" class="grid" style="gap:10px;grid-template-columns:1fr">
+        <input id="createName" class="field" maxlength="40" placeholder="Ex: Vôlei de quinta" autocomplete="off" required>
+        <button class="big" type="submit">Criar grupo</button>
+      </form>
+      <span class="mute small">Você recebe um código de 5 caracteres pra mandar pra galera.</span>
+    </section>
+
+    <section class="card">
+      <h2>Já tenho código</h2>
+      <form id="joinForm" class="grid" style="gap:10px;grid-template-columns:1fr">
+        <input id="joinCode" class="field codein" maxlength="5" minlength="5" placeholder="K7P2X" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-label="Código do grupo">
+        <button class="btn" type="submit" style="height:56px">Entrar</button>
+      </form>
+      <div id="recentBox" hidden>
+        <div class="label" style="margin-bottom:8px">Abertos neste celular</div>
+        <div id="recent" class="recent"></div>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Grupo que passar 30 dias sem sorteio é apagado sozinho, com jogadores e tudo.</p>
+</main>
+
+<!-- GRUPO -->
+<main id="group" class="wrap" hidden>
+  <header class="hero">
+    <div class="blob a"></div><div class="blob b"></div>
+    <div class="ball" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#FBF5F0" stroke="#2B1B14" stroke-width="6"/><path d="M50 5c-15 18-15 72 0 90M8 36c22 11 62 11 84 0M14 74c20-12 52-12 72 0" fill="none" stroke="#2B1B14" stroke-width="5"/></svg></div>
+    <div class="hero-top">
+      <div class="kicker">Código <span id="gCode" class="code"></span></div>
+    </div>
+    <h1 id="gName"></h1>
+    <div class="chips">
+      <button class="pill dark" data-a="share">Compartilhar</button>
+      <button class="pill" data-a="leave">Trocar de grupo</button>
+    </div>
+    <p id="gExpire" class="small"></p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="row-between">
+        <h2>Jogadores</h2>
+        <span id="pCount" class="mute" style="font-weight:700;font-size:14px"></span>
+      </div>
+      <form id="addForm" style="display:flex;flex-direction:column;gap:10px">
+        <input id="nameIn" class="field" placeholder="Nome (dá pra colar vários com vírgula)" autocomplete="off" enterkeyhint="done">
+        <div class="levels">
+          <span class="label">Nível</span>
+          <div id="levels" class="lv"></div>
+          <button class="btn" type="submit">Adicionar</button>
+        </div>
+      </form>
+      <div id="pEmpty" class="empty" hidden>Ninguém na lista ainda. Bota pelo menos 2.</div>
+      <div id="players" class="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Partida</h2>
+      <div id="sports" class="chips"></div>
+      <div id="settings" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button id="drawBtn" class="big" data-a="draw">Sortear times</button>
+      <span class="mute small" style="text-align:center">Os times saem equilibrados pela soma dos níveis.</span>
+    </section>
+  </div>
+
+  <div id="result" style="display:flex;flex-direction:column;gap:clamp(14px,2.5vw,20px)"></div>
+
+  <section id="histCard" class="card" hidden>
+    <div class="row-between">
+      <h2>Últimos sorteios</h2>
+      <span class="mute small">ficam 30 dias</span>
+    </div>
+    <div id="hist" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+</main>
+
+<dialog id="show" class="show" aria-labelledby="showName">
+  <div class="show-in">
+    <div class="blob a"></div><div class="blob b"></div>
+    <div class="kicker" id="showDate"></div>
+    <h2 id="showName"></h2>
+    <div id="showTeams" class="show-teams"></div>
+    <button class="close" data-a="closeShow" aria-label="Fechar">×</button>
+    <div class="acts">
+      <button class="pill dark" data-a="photo">Salvar foto</button>
+      <a id="waLink" class="pill dark" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="pill" data-a="copyText">Copiar texto</button>
+      <button class="pill" data-a="copyLink">Copiar link</button>
+      <button class="pill" data-a="pdf">Salvar PDF</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

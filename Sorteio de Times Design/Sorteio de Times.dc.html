@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF5F0;color:#2B1B14;font-family:'DM Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+a{color:#B4502F}a:hover{color:#2B1B14}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="max-width:1120px;margin:0 auto;padding:clamp(12px,3vw,32px);display:flex;flex-direction:column;gap:20px">
+
+  <header style="background:oklch(0.75 0.15 42);border-radius:28px;padding:clamp(22px,5vw,48px);display:flex;flex-direction:column;gap:22px;overflow:hidden;position:relative">
+    <div style="position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;background:oklch(0.82 0.12 55);opacity:.7"></div>
+    <div style="position:absolute;right:90px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:oklch(0.68 0.16 32);opacity:.5"></div>
+    <div style="position:relative;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px">Racha · sorteio de times</div>
+    <h1 style="position:relative;margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(38px,8vw,84px);line-height:.95;letter-spacing:-.03em;text-wrap:balance">Times justos, jogo bom.</h1>
+    <div style="position:relative;display:flex;flex-wrap:wrap;gap:8px">
+      <sc-for list="{{ sports }}" as="s" hint-placeholder-count="5">
+        <button onClick="{{ s.pick }}" style="min-height:44px;padding:0 18px;border-radius:999px;border:2px solid #2B1B14;background:{{ s.bg }};color:{{ s.fg }};font-weight:700;font-size:15px;transition:all .2s">{{ s.label }}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start">
+
+    <section style="background:#fff;border:1px solid #EFE2D9;border-radius:24px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+        <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:700">Jogadores</h2>
+        <span style="font-weight:700;color:#7A655B;font-size:14px">{{ playerCount }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input value="{{ nameInput }}" onChange="{{ onName }}" onKeyDown="{{ onNameKey }}" placeholder="Nome (ou vários, separados por vírgula)" style="width:100%;height:50px;border-radius:14px;border:2px solid #EFE2D9;padding:0 16px;font-size:16px;outline:none;color:#2B1B14;background:#FBF5F0" style-focus="border-color:oklch(0.75 0.15 42)">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:13px;font-weight:700;color:#7A655B;text-transform:uppercase;letter-spacing:.08em">Nível</span>
+          <div style="display:flex;gap:6px;flex:1">
+            <sc-for list="{{ levels }}" as="l" hint-placeholder-count="5">
+              <button onClick="{{ l.pick }}" style="width:44px;height:44px;border-radius:12px;border:none;background:{{ l.bg }};color:#2B1B14;font-weight:700;font-size:16px;transition:all .15s">{{ l.n }}</button>
+            </sc-for>
+          </div>
+          <button onClick="{{ addPlayer }}" style="height:44px;padding:0 20px;border-radius:12px;border:none;background:#2B1B14;color:#FBF5F0;font-weight:700;font-size:15px;transition:transform .15s" style-hover="transform:translateY(-2px)" style-active="transform:scale(.96)">Adicionar</button>
+        </div>
+      </div>
+      <sc-if value="{{ noPlayers }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:22px;border:2px dashed #EFE2D9;border-radius:16px;color:#7A655B;text-align:center">Adicione pelo menos 2 jogadores.</div>
+      </sc-if>
+      <div style="display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto">
+        <sc-for list="{{ playerRows }}" as="p" hint-placeholder-count="6">
+          <div data-anim="row" style="display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:14px;background:#FBF5F0">
+            <span style="flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.name }}</span>
+            <button onClick="{{ p.cycle }}" title="Trocar nível" style="display:flex;gap:4px;align-items:center;height:44px;padding:0 10px;border:none;background:transparent;border-radius:10px" style-hover="background:#F3E6DC">
+              <sc-for list="{{ p.dots }}" as="d" hint-placeholder-count="5">
+                <span style="width:9px;height:9px;border-radius:50%;background:{{ d.bg }}"></span>
+              </sc-for>
+            </button>
+            <button onClick="{{ p.remove }}" aria-label="Remover" style="width:44px;height:44px;border:none;background:transparent;border-radius:10px;font-size:20px;color:#7A655B" style-hover="background:#F3E6DC;color:#2B1B14">×</button>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasPlayers }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ clearPlayers }}" style="align-self:flex-start;min-height:44px;border:none;background:transparent;color:#7A655B;font-weight:700;font-size:14px;text-decoration:underline;padding:0">Limpar lista</button>
+      </sc-if>
+    </section>
+
+    <section style="background:#fff;border:1px solid #EFE2D9;border-radius:24px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px">
+      <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:700">Partida</h2>
+      <sc-for list="{{ settings }}" as="st" hint-placeholder-count="3">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;background:#FBF5F0;border-radius:16px">
+          <div style="display:flex;flex-direction:column;min-width:0">
+            <span style="font-weight:700">{{ st.label }}</span>
+            <span style="font-size:13px;color:#7A655B">{{ st.hint }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <button onClick="{{ st.dec }}" style="width:44px;height:44px;border-radius:12px;border:none;background:#fff;font-size:22px;font-weight:700;color:#2B1B14" style-active="transform:scale(.92)">−</button>
+            <span style="min-width:56px;text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px;font-variant-numeric:tabular-nums">{{ st.value }}</span>
+            <button onClick="{{ st.inc }}" style="width:44px;height:44px;border-radius:12px;border:none;background:#fff;font-size:22px;font-weight:700;color:#2B1B14" style-active="transform:scale(.92)">+</button>
+          </div>
+        </div>
+      </sc-for>
+      <button onClick="{{ draw }}" style="min-height:64px;border-radius:18px;border:none;background:oklch(0.75 0.15 42);color:#2B1B14;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;box-shadow:0 6px 0 oklch(0.58 0.15 38);transition:transform .12s, box-shadow .12s" style-hover="transform:translateY(-2px);box-shadow:0 8px 0 oklch(0.58 0.15 38)" style-active="transform:translateY(5px);box-shadow:0 1px 0 oklch(0.58 0.15 38)">{{ drawLabel }}</button>
+      <span style="font-size:13px;color:#7A655B;text-align:center">Os times são equilibrados pela soma dos níveis.</span>
+    </section>
+  </div>
+
+  <sc-if value="{{ hasTeams }}" hint-placeholder-val="{{ false }}">
+    <section data-anchor="teams" style="display:flex;flex-direction:column;gap:14px;padding-top:8px">
+      <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em">Times</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px">
+        <sc-for list="{{ teamsView }}" as="t" hint-placeholder-count="2">
+          <div data-anim="team" style="background:#fff;border:1px solid #EFE2D9;border-radius:22px;overflow:hidden;display:flex;flex-direction:column">
+            <div style="background:{{ t.color }};padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px">{{ t.name }}</span>
+              <sc-if value="{{ showLevels }}" hint-placeholder-val="{{ true }}">
+                <span style="font-weight:700;font-size:13px;background:#2B1B14;color:#FBF5F0;padding:5px 10px;border-radius:999px">força {{ t.total }}</span>
+              </sc-if>
+            </div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ t.players }}" as="tp" hint-placeholder-count="4">
+                <div data-anim="chip" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#FBF5F0;font-weight:500">
+                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ tp.name }}</span>
+                  <sc-if value="{{ showLevels }}" hint-placeholder-val="{{ true }}">
+                    <span style="font-size:13px;font-weight:700;color:#7A655B">nv {{ tp.level }}</span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:#2B1B14;color:#FBF5F0;border-radius:24px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:700">Confrontos</h2>
+        <sc-if value="{{ canShuffleMatches }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ redrawMatches }}" style="min-height:44px;padding:0 18px;border-radius:999px;border:2px solid oklch(0.75 0.15 42);background:transparent;color:oklch(0.82 0.12 45);font-weight:700;font-size:15px" style-hover="background:oklch(0.75 0.15 42);color:#2B1B14">Sortear confrontos</button>
+        </sc-if>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
+        <sc-for list="{{ matchesView }}" as="m" hint-placeholder-count="1">
+          <button data-anim="match" onClick="{{ m.select }}" style="min-height:64px;border-radius:16px;border:2px solid {{ m.border }};background:#3A2820;color:#FBF5F0;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:19px">
+            <span style="background:{{ m.aColor }};color:#2B1B14;padding:6px 14px;border-radius:999px">{{ m.aName }}</span>
+            <span style="opacity:.7;font-size:15px">×</span>
+            <span style="background:{{ m.bColor }};color:#2B1B14;padding:6px 14px;border-radius:999px">{{ m.bName }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasBye }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:14px;color:#D9C6BA">De fora nesta rodada: <strong>{{ byeText }}</strong></span>
+      </sc-if>
+    </section>
+
+    <section style="background:#fff;border:1px solid #EFE2D9;border-radius:24px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column">
+          <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:26px;font-weight:700">Placar</h2>
+          <span style="font-size:14px;color:#7A655B">{{ gameHint }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span data-anim="timer" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(36px,7vw,52px);font-variant-numeric:tabular-nums;line-height:1;padding:6px 16px;border-radius:16px;background:{{ timerBg }}">{{ timerText }}</span>
+          <button onClick="{{ toggleTimer }}" style="min-height:48px;padding:0 22px;border-radius:14px;border:none;background:#2B1B14;color:#FBF5F0;font-weight:700;font-size:16px" style-active="transform:scale(.96)">{{ timerLabel }}</button>
+          <button onClick="{{ resetTimer }}" style="min-height:48px;padding:0 16px;border-radius:14px;border:2px solid #EFE2D9;background:#fff;color:#2B1B14;font-weight:700;font-size:15px">Zerar</button>
+        </div>
+      </div>
+
+      <sc-if value="{{ hasWinner }}" hint-placeholder-val="{{ false }}">
+        <div data-anim="winner" style="background:{{ winnerColor }};border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(22px,4vw,30px)">{{ winnerName }} venceu!</span>
+          <button onClick="{{ newGame }}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#2B1B14;color:#FBF5F0;font-weight:700">Novo jogo</button>
+        </div>
+      </sc-if>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px">
+        <sc-for list="{{ gameTeams }}" as="g" hint-placeholder-count="2">
+          <div style="border-radius:20px;background:#FBF5F0;overflow:hidden;display:flex;flex-direction:column">
+            <div style="background:{{ g.color }};padding:16px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px">{{ g.name }}</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button onClick="{{ g.dec }}" aria-label="Tirar ponto" style="width:44px;height:44px;border-radius:12px;border:2px solid #2B1B14;background:transparent;font-size:22px;font-weight:700;color:#2B1B14">−</button>
+                <span data-score="{{ g.key }}" style="min-width:72px;text-align:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:56px;line-height:1;font-variant-numeric:tabular-nums">{{ g.score }}</span>
+                <button onClick="{{ g.inc }}" aria-label="Somar ponto" style="width:44px;height:44px;border-radius:12px;border:none;background:#2B1B14;color:#FBF5F0;font-size:22px;font-weight:700" style-active="transform:scale(.9)">+</button>
+              </div>
+            </div>
+            <div style="padding:12px;display:flex;flex-direction:column;gap:6px">
+              <sc-for list="{{ g.players }}" as="gp" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;background:#fff;border-radius:12px">
+                  <span style="flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ gp.name }}</span>
+                  <button onClick="{{ gp.dec }}" aria-label="Tirar ponto" style="width:44px;height:44px;border-radius:10px;border:none;background:transparent;font-size:20px;color:#7A655B">−</button>
+                  <span style="min-width:28px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums">{{ gp.pts }}</span>
+                  <button onClick="{{ gp.inc }}" aria-label="Somar ponto" style="width:44px;height:44px;border-radius:10px;border:none;background:#F3E6DC;font-size:20px;font-weight:700;color:#2B1B14" style-active="transform:scale(.9)">+</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showLevels&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;maxLevel&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;3&quot;,&quot;5&quot;,&quot;10&quot;],&quot;default&quot;:&quot;5&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;beep&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = this.load();
+  SPORTS = [['Vôlei',25,0],['Basquete',21,10],['Futebol',0,10],['Beach Tennis',6,0],['Outro',0,0]];
+  HUES = [42,200,140,300,95,255,0,170];
+  load() {
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem('racha-v1')) || {}; } catch (e) {}
+    const seed = [['Ana',5],['Bruno',4],['Carla',3],['Diego',2],['Edu',4],['Fê',3],['Gabi',5],['Hugo',1],['Isa',2],['João',3]]
+      .map(([name, level], i) => ({ id: 'p' + i, name, level }));
+    return { sport: 'Vôlei', players: seed, teamCount: 2, target: 25, minutes: 0, ...s,
+      nameInput: '', levelInput: 3, teams: null, matches: [], bye: [], current: 0, pts: {}, extra: {}, secs: 0, running: false, timeUp: false };
+  }
+  save() {
+    const { sport, players, teamCount, target, minutes } = this.state;
+    try { localStorage.setItem('racha-v1', JSON.stringify({ sport, players, teamCount, target, minutes })); } catch (e) {}
+  }
+  componentDidUpdate() { this.save(); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  color(i) { return `oklch(0.78 0.13 ${this.HUES[i % this.HUES.length]})`; }
+  tname(i) { return 'Time ' + String.fromCharCode(65 + i); }
+  anim(sel, frames, opt, stagger) {
+    requestAnimationFrame(() => document.querySelectorAll(sel).forEach((el, i) =>
+      el.animate(typeof frames === 'function' ? frames(i) : frames, { fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.3)', ...opt, delay: (opt.delay || 0) + i * (stagger || 0) })));
+  }
+  addPlayer = () => {
+    const names = this.state.nameInput.split(/[,;\n]/).map(n => n.trim()).filter(Boolean);
+    if (!names.length) return;
+    const add = names.map((name, i) => ({ id: 'p' + Date.now() + i, name, level: this.state.levelInput }));
+    this.setState(s => ({ players: [...add, ...s.players], nameInput: '' }), () =>
+      this.anim('[data-anim="row"]:nth-child(-n+' + add.length + ')', [{ opacity: 0, transform: 'translateX(-20px)' }, { opacity: 1, transform: 'none' }], { duration: 350 }, 40));
+  };
+  makeMatches(k) {
+    const o = k > 2 ? this.shuffle([...Array(k).keys()]) : [0, 1];
+    const matches = [];
+    for (let i = 0; i + 1 < o.length; i += 2) matches.push([o[i], o[i + 1]]);
+    return { matches, bye: o.length % 2 ? [o[o.length - 1]] : [], current: 0, pts: {}, extra: {}, secs: 0, timeUp: false };
+  }
+  draw = () => {
+    const { players, teamCount } = this.state;
+    if (players.length < 2) return;
+    const k = Math.max(2, Math.min(teamCount, players.length));
+    const cap = Math.ceil(players.length / k);
+    const teams = Array.from({ length: k }, () => ({ ids: [], sum: 0 }));
+    this.shuffle(players).sort((a, b) => b.level - a.level).forEach(p => {
+      const t = this.shuffle(teams.filter(t => t.ids.length < cap)).sort((a, b) => a.sum - b.sum || a.ids.length - b.ids.length)[0];
+      t.ids.push(p.id); t.sum += p.level;
+    });
+    this.stopTimer();
+    this.setState({ teams: this.shuffle(teams).map(t => t.ids), ...this.makeMatches(k) }, () => {
+      this.anim('[data-anim="team"]', [{ opacity: 0, transform: 'translateY(50px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 600 }, 120);
+      this.anim('[data-anim="chip"]', i => [{ opacity: 0, transform: `translate(${(i % 2 ? 1 : -1) * 60}px,-30px) rotate(${(i % 2 ? 1 : -1) * 12}deg) scale(.5)` }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 250 }, 55);
+      this.animMatches(700);
+      const el = document.querySelector('[data-anchor="teams"]');
+      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' });
+    });
+  };
+  animMatches(delay) {
+    this.anim('[data-anim="match"]', [{ opacity: 0, transform: 'rotateX(90deg) scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 550, delay: delay || 0 }, 140);
+  }
+  redrawMatches = () => { this.stopTimer(); this.setState(s => this.makeMatches(s.teams.length), () => this.animMatches()); };
+  stopTimer() { clearInterval(this.iv); if (this.state.running) this.setState({ running: false }); }
+  toggleTimer = () => {
+    if (this.state.running) return this.stopTimer();
+    const restart = this.state.timeUp;
+    this.setState({ running: true, timeUp: false, secs: restart ? 0 : this.state.secs });
+    this.iv = setInterval(() => {
+      const { secs, minutes } = this.state, n = secs + 1;
+      if (minutes > 0 && n >= minutes * 60) {
+        clearInterval(this.iv);
+        this.setState({ secs: n, running: false, timeUp: true });
+        this.anim('[data-anim="timer"]', [{ transform: 'scale(1)' }, { transform: 'scale(1.15) rotate(-3deg)' }, { transform: 'scale(1.15) rotate(3deg)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 3, easing: 'ease-in-out' });
+        if (this.props.beep ?? true) this.beep();
+      } else this.setState({ secs: n });
+    }, 1000);
+  };
+  beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, .25, .5].forEach(t => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.value = .15; o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .15); });
+    } catch (e) {}
+  }
+  bump(key) { this.anim(`[data-score="${key}"]`, [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 320 }); }
+  renderVals() {
+    const s = this.state, maxL = +(this.props.maxLevel ?? 5), showLevels = this.props.showLevels ?? true;
+    const salmon = 'oklch(0.75 0.15 42)', byId = Object.fromEntries(s.players.map(p => [p.id, p]));
+    const set = (o, cb) => this.setState(o, cb);
+    const step = (key, d, min, max) => () => set(st => ({ [key]: Math.max(min, Math.min(max, st[key] + d)) }));
+    const teams = (s.teams || []).map(ids => ids.map(id => byId[id]).filter(Boolean));
+    const score = i => Math.max(0, (s.extra[i] || 0) + teams[i].reduce((a, p) => a + (s.pts[p.id] || 0), 0));
+    const m = s.matches[s.current];
+    const gameTeams = m ? m.map(i => ({
+      key: 't' + i, name: this.tname(i), color: this.color(i), score: score(i),
+      inc: () => set(st => ({ extra: { ...st.extra, [i]: (st.extra[i] || 0) + 1 } }), () => this.bump('t' + i)),
+      dec: () => score(i) > 0 && set(st => ({ extra: { ...st.extra, [i]: (st.extra[i] || 0) - 1 } })),
+      players: teams[i].map(p => ({
+        name: p.name, pts: s.pts[p.id] || 0,
+        inc: () => set(st => ({ pts: { ...st.pts, [p.id]: (st.pts[p.id] || 0) + 1 } }), () => this.bump('t' + i)),
+        dec: () => (s.pts[p.id] || 0) > 0 && set(st => ({ pts: { ...st.pts, [p.id]: st.pts[p.id] - 1 } }))
+      }))
+    })) : [];
+    let win = null;
+    if (m && s.target > 0) { const a = score(m[0]), b = score(m[1]); if (Math.max(a, b) >= s.target && a !== b) win = a > b ? m[0] : m[1]; }
+    const t = s.minutes > 0 ? Math.max(0, s.minutes * 60 - s.secs) : s.secs;
+    const pad = n => String(n).padStart(2, '0');
+    return {
+      showLevels, nameInput: s.nameInput,
+      onName: e => set({ nameInput: e.target.value }),
+      onNameKey: e => e.key === 'Enter' && this.addPlayer(),
+      addPlayer: this.addPlayer, draw: this.draw, redrawMatches: this.redrawMatches,
+      sports: this.SPORTS.map(([label, target, minutes]) => ({ label, pick: () => set({ sport: label, target, minutes }),
+        bg: s.sport === label ? '#2B1B14' : 'transparent', fg: s.sport === label ? '#FBF5F0' : '#2B1B14' })),
+      levels: Array.from({ length: maxL }, (_, i) => ({ n: i + 1, pick: () => set({ levelInput: i + 1 }), bg: Math.min(s.levelInput, maxL) === i + 1 ? salmon : '#F3E6DC' })),
+      playerCount: s.players.length + (s.players.length === 1 ? ' jogador' : ' jogadores'),
+      noPlayers: !s.players.length, hasPlayers: s.players.length > 0,
+      clearPlayers: () => { this.stopTimer(); set({ players: [], teams: null }); },
+      playerRows: s.players.map(p => ({
+        name: p.name,
+        dots: Array.from({ length: maxL }, (_, i) => ({ bg: i < p.level ? salmon : '#E6D5CA' })),
+        cycle: () => set(st => ({ players: st.players.map(q => q.id === p.id ? { ...q, level: q.level % maxL + 1 } : q) })),
+        remove: () => set(st => ({ players: st.players.filter(q => q.id !== p.id) }))
+      })),
+      settings: [
+        { label: 'Quantidade de times', hint: 'Mínimo 2', value: s.teamCount, dec: step('teamCount', -1, 2, 8), inc: step('teamCount', 1, 2, 8) },
+        { label: 'Pontos por jogo', hint: s.target ? 'Quem chegar primeiro vence' : 'Sem limite de pontos', value: s.target || '∞', dec: step('target', -1, 0, 99), inc: step('target', 1, 0, 99) },
+        { label: 'Tempo (min)', hint: s.minutes ? 'Contagem regressiva' : 'Cronômetro livre', value: s.minutes || '∞', dec: step('minutes', -1, 0, 90), inc: step('minutes', 1, 0, 90) }
+      ],
+      drawLabel: s.teams ? 'Sortear de novo' : 'Sortear times',
+      hasTeams: teams.length > 0,
+      teamsView: teams.map((ps, i) => ({ name: this.tname(i), color: this.color(i), total: ps.reduce((a, p) => a + p.level, 0), players: ps.map(p => ({ name: p.name, level: p.level })) })),
+      canShuffleMatches: teams.length > 2,
+      matchesView: s.matches.map(([a, b], i) => ({ aName: this.tname(a), aColor: this.color(a), bName: this.tname(b), bColor: this.color(b),
+        border: i === s.current ? salmon : 'transparent',
+        select: () => { if (i !== s.current) { this.stopTimer(); set({ current: i, pts: {}, extra: {}, secs: 0, timeUp: false }); } } })),
+      hasBye: s.bye.length > 0, byeText: s.bye.map(i => this.tname(i)).join(', '),
+      gameHint: m ? `${this.tname(m[0])} × ${this.tname(m[1])} · ${s.sport}${s.target ? ' · até ' + s.target : ''}` : '',
+      gameTeams,
+      timerText: pad(Math.floor(t / 60)) + ':' + pad(t % 60),
+      timerBg: s.timeUp ? salmon : '#FBF5F0',
+      timerLabel: s.running ? 'Pausar' : s.timeUp ? 'Reiniciar' : s.secs ? 'Continuar' : 'Iniciar',
+      toggleTimer: this.toggleTimer,
+      resetTimer: () => { this.stopTimer(); set({ secs: 0, timeUp: false }); },
+      hasWinner: win !== null, winnerName: win !== null ? this.tname(win) : '', winnerColor: win !== null ? this.color(win) : salmon,
+      newGame: () => { this.stopTimer(); set({ pts: {}, extra: {}, secs: 0, timeUp: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
