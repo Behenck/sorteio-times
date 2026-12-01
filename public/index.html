@@ -21,6 +21,7 @@ html{overflow-x:clip;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;
   background-image:radial-gradient(var(--line) 1.2px,transparent 1.2px);background-size:22px 22px;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
+button,summary,a{touch-action:manipulation} /* sem zoom no toque duplo */
 button{cursor:pointer;border:none;background:none;-webkit-user-select:none;user-select:none}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--salmon-d);outline-offset:2px}
@@ -80,10 +81,13 @@ h1,h2,h3{font-family:var(--display);margin:0}
 .prow{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--bg)}
 .prow .num{flex:none;min-width:22px;font-weight:700;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .prow .nm{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dots{display:flex;gap:4px;align-items:center;height:44px;padding:0 10px;border-radius:10px}
-.dots:hover,.x:hover{background:var(--soft)}
-.dots i{width:9px;height:9px;border-radius:50%;background:var(--dot);transition:background .2s}
-.dots i.on{background:var(--salmon)}
+.x:hover{background:var(--soft)}
+.lvstep{display:flex;align-items:center;gap:2px;flex:none}
+.lvstep button{width:40px;height:44px;border-radius:10px;font-size:22px;font-weight:700;transition:transform .12s}
+.lvstep button:hover{background:var(--soft)}
+.lvstep button:active{transform:scale(.85)}
+.lvstep button:disabled{opacity:.2}
+.lvn{min-width:32px;height:32px;display:grid;place-items:center;border-radius:9px;font-family:var(--display);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
 .x{width:44px;height:44px;border-radius:10px;font-size:22px;color:var(--mute)}
 .empty{padding:22px;border:2px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center}
 
@@ -208,6 +212,9 @@ dialog.board::backdrop{background:var(--bg)}
   .card,.panel{border-radius:20px}
   .score b{font-size:42px;min-width:52px}
   .levels .lv{flex-basis:100%;justify-content:space-between}
+  .list{max-height:none;overflow:visible} /* no celular rola com a página */
+  .prow{padding-left:10px;gap:2px}
+  .x{width:40px}
   .levels .btn{flex:1}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

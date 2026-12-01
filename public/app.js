@@ -105,9 +105,11 @@ function render() {
     <div class="prow" data-row>
       <span class="num">${n - i}</span>
       <span class="nm">${esc(p.name)}</span>
-      <button class="dots" data-a="cycle" data-id="${p.id}" title="Trocar nível" aria-label="Nível ${p.level} de ${MAXL}, toque pra trocar">
-        ${Array.from({ length: MAXL }, (_, i) => `<i class="${i < p.level ? 'on' : ''}"></i>`).join('')}
-      </button>
+      <div class="lvstep">
+        <button data-a="plv" data-id="${p.id}" data-d="-1" aria-label="Baixar nível de ${esc(p.name)}" ${p.level <= 1 ? 'disabled' : ''}>−</button>
+        <span class="lvn" data-lvn="${p.id}" style="background:color-mix(in oklch, var(--salmon) ${p.level * 20}%, var(--soft))" aria-label="Nível ${p.level}">${p.level}</span>
+        <button data-a="plv" data-id="${p.id}" data-d="1" aria-label="Subir nível de ${esc(p.name)}" ${p.level >= MAXL ? 'disabled' : ''}>+</button>
+      </div>
       <button class="x" data-a="rm" data-id="${p.id}" aria-label="Tirar ${esc(p.name)}">×</button>
     </div>`).join('');
 
@@ -436,6 +438,7 @@ async function photo(btn) {
 }
 
 /* ---------- eventos ---------- */
+const lvlT = {};
 const H = {
   open: d => open(d.code),
   share, leave: goHome, pdf,
@@ -463,10 +466,13 @@ const H = {
     act({ action: 'deleteDraw', id }, () => toast('Sorteio excluído.'));
   },
   lvl: d => { S.level = +d.n; render(); },
-  cycle: d => {
+  plv: d => {
     const p = S.g.players.find(p => p.id === +d.id); if (!p) return;
-    p.level = p.level % MAXL + 1; render();
-    act({ action: 'level', id: p.id, level: p.level });
+    p.level = Math.max(1, Math.min(MAXL, p.level + +d.d)); render();
+    anim(`[data-lvn="${p.id}"]`, [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 250 });
+    // espera parar de tocar e manda só o valor final (evita requisições chegando fora de ordem)
+    clearTimeout(lvlT[p.id]);
+    lvlT[p.id] = setTimeout(() => act({ action: 'level', id: p.id, level: p.level }), 400);
   },
   rm: d => {
     S.g.players = S.g.players.filter(p => p.id !== +d.id); render();
