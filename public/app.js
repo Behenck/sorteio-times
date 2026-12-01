@@ -101,8 +101,9 @@ function render() {
   const n = g.players.length;
   $('#pCount').textContent = n + (n === 1 ? ' jogador' : ' jogadores');
   $('#pEmpty').hidden = n > 0;
-  $('#players').innerHTML = g.players.map(p => `
+  $('#players').innerHTML = g.players.map((p, i) => `
     <div class="prow" data-row>
+      <span class="num">${n - i}</span>
       <span class="nm">${esc(p.name)}</span>
       <button class="dots" data-a="cycle" data-id="${p.id}" title="Trocar nível" aria-label="Nível ${p.level} de ${MAXL}, toque pra trocar">
         ${Array.from({ length: MAXL }, (_, i) => `<i class="${i < p.level ? 'on' : ''}"></i>`).join('')}
@@ -116,7 +117,7 @@ function render() {
     ['target', 'Pontos por jogo', c.target ? 'Quem chegar primeiro leva' : 'Sem limite de pontos', c.target || '∞'],
     ['minutes', 'Tempo (min)', c.minutes ? 'Contagem regressiva' : 'Cronômetro livre', c.minutes || '∞'],
   ];
-  $('#settings').innerHTML = sets.map(([k, label, hint, v]) => `
+  const setRow = ([k, label, hint, v]) => `
     <div class="set">
       <div><b>${label}</b><span class="small mute">${hint}</span></div>
       <div class="step">
@@ -124,7 +125,10 @@ function render() {
         <span>${v}</span>
         <button data-a="step" data-k="${k}" data-d="1" aria-label="Mais">+</button>
       </div>
-    </div>`).join('');
+    </div>`;
+  $('#settings').innerHTML = setRow(sets[0]);
+  $('#settings2').innerHTML = sets.slice(1).map(setRow).join('');
+  $('#moreSum').textContent = (c.target ? `até ${c.target} pontos` : 'sem limite de pontos') + ' · ' + (c.minutes ? `${c.minutes} min` : 'sem tempo');
   $('#drawBtn').textContent = g.draws.length ? 'Sortear de novo' : 'Sortear times';
 
   renderResult();
@@ -135,10 +139,8 @@ const curTeams = () => S.g?.draws[0]?.teams || [];
 const score = i => Math.max(0, (S.extra[i] || 0) + curTeams()[i].reduce((a, _, j) => a + (S.pts[i + ':' + j] || 0), 0));
 
 function renderResult() {
-  const teams = curTeams(), m = S.matches[S.current], c = S.cfg;
+  const teams = curTeams();
   if (!teams.length) { $('#result').innerHTML = ''; return; }
-  let win = null;
-  if (m && c.target > 0) { const a = score(m[0]), b = score(m[1]); if (Math.max(a, b) >= c.target && a !== b) win = a > b ? m[0] : m[1]; }
 
   $('#result').innerHTML = `
     <section id="teamsAnchor" style="display:flex;flex-direction:column;gap:14px;padding-top:8px">
@@ -171,17 +173,24 @@ function renderResult() {
           <span style="background:${color(a)}">${tname(a)}</span><em>×</em><span style="background:${color(b)}">${tname(b)}</span>
         </button>`).join('')}
       </div>
+      <button class="big" data-a="openBoard">Abrir placar</button>
       ${S.bye.length ? `<span class="small" style="color:#D9C6BA">De fora nessa rodada: <strong>${S.bye.map(tname).join(', ')}</strong></span>` : ''}
-    </section>` : ''}
+    </section>` : ''}`;
+  renderBoard();
+}
 
-    ${m ? `<section class="panel">
-      <div class="row-between" style="align-items:center">
-        <div><h2>Placar</h2><span class="small mute">${tname(m[0])} × ${tname(m[1])} · ${esc(c.sport)}${c.target ? ' · até ' + c.target : ''}</span></div>
-        <div class="ctrl">
-          <span id="timer" class="timer"></span>
-          <button id="timerBtn" class="btn" data-a="timer"></button>
-          <button class="outline" data-a="reset">Zerar</button>
-        </div>
+function renderBoard() {
+  const teams = curTeams(), m = S.matches[S.current], c = S.cfg;
+  if (!m) { $('#boardBody').innerHTML = ''; if ($('#board').open) $('#board').close(); return; }
+  let win = null;
+  if (c.target > 0) { const a = score(m[0]), b = score(m[1]); if (Math.max(a, b) >= c.target && a !== b) win = a > b ? m[0] : m[1]; }
+  $('#boardTitle').textContent = `${tname(m[0])} × ${tname(m[1])}`;
+  $('#boardSub').textContent = c.sport + (c.target ? ' · até ' + c.target : '');
+  $('#boardBody').innerHTML = `
+      <div class="ctrl">
+        <span id="timer" class="timer"></span>
+        <button id="timerBtn" class="btn" data-a="timer"></button>
+        <button class="outline" data-a="reset">Zerar</button>
       </div>
       ${win !== null ? `<div class="winner" data-winner style="background:${color(win)}">
         <span>${tname(win)} ganhou!</span>
@@ -206,8 +215,7 @@ function renderResult() {
             </div>`).join('')}
           </div>
         </div>`).join('')}
-      </div>
-    </section>` : ''}`;
+      </div>`;
   renderTimer();
   if (win !== null && S.lastWin !== S.current + ':' + win) { S.lastWin = S.current + ':' + win; confetti(); anim('[data-winner]', [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], { duration: 450 }); }
   if (win === null) S.lastWin = null;
@@ -252,7 +260,7 @@ function confetti(n = 70) {
     e.className = 'cf';
     e.style.background = color(i);
     e.style.left = 50 + (Math.random() - .5) * 40 + 'vw';
-    document.body.append(e);
+    ($('dialog[open]') || document.body).append(e);
     const x = (Math.random() - .5) * Math.min(innerWidth, 700), y = -(150 + Math.random() * 350);
     e.animate([
       { transform: 'translate(0,0) rotate(0)', opacity: 1 },
@@ -264,6 +272,7 @@ function confetti(n = 70) {
 let toastT;
 function toast(msg) {
   const t = $('#toast');
+  ($('dialog[open]') || document.body).append(t);
   t.textContent = msg; t.hidden = false;
   if (!still) t.animate([{ opacity: 0, transform: 'translate(-50%,20px)' }, { opacity: 1, transform: 'translate(-50%,0)' }], { duration: 250, easing: 'ease-out' });
   clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3200);
@@ -323,7 +332,7 @@ async function draw(btn) {
     const el = $('#teamsAnchor');
     if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 12, behavior: 'auto' });
     showTeams();
-    confetti(50);
+    setTimeout(() => confetti(50), 450); // espera a animação de abertura da tela
   } catch (e) { toast(e.message); }
   finally { btn.disabled = false; btn.classList.remove('rolling'); btn.textContent = S.g?.draws.length ? 'Sortear de novo' : 'Sortear times'; }
 }
@@ -435,6 +444,11 @@ const H = {
   copyLink: () => copy(drawUrl(), 'Link copiado. Quem abrir vê essa tela.'),
   showTeams: d => showTeams(d.id ? S.g.draws.find(x => x.id === +d.id) : undefined),
   closeShow: () => $('#show').close(),
+  openBoard: async () => {
+    $('#board').showModal(); renderBoard();
+    try { wake = await navigator.wakeLock?.request('screen'); } catch {} // tela não apaga no meio do jogo
+  },
+  closeBoard: () => $('#board').close(),
   delDraw: async d => {
     const id = +d.id;
     clearTimeout(S.delT);
@@ -475,13 +489,13 @@ const H = {
   },
   rematch: () => { stopTimer(); Object.assign(S, makeMatches(curTeams().length)); renderResult(); animMatches(); },
   match: d => { if (+d.i === S.current) return; stopTimer(); Object.assign(S, { current: +d.i, pts: {}, extra: {}, secs: 0, timeUp: false }); renderResult(); },
-  tinc: d => { S.extra[d.i] = (S.extra[d.i] || 0) + 1; renderResult(); bump(d.i); },
-  tdec: d => { if (score(+d.i) > 0) { S.extra[d.i] = (S.extra[d.i] || 0) - 1; renderResult(); } },
-  pinc: d => { S.pts[d.k] = (S.pts[d.k] || 0) + 1; renderResult(); bump(d.i); },
-  pdec: d => { if (S.pts[d.k] > 0) { S.pts[d.k]--; renderResult(); } },
+  tinc: d => { S.extra[d.i] = (S.extra[d.i] || 0) + 1; renderBoard(); bump(d.i); },
+  tdec: d => { if (score(+d.i) > 0) { S.extra[d.i] = (S.extra[d.i] || 0) - 1; renderBoard(); } },
+  pinc: d => { S.pts[d.k] = (S.pts[d.k] || 0) + 1; renderBoard(); bump(d.i); },
+  pdec: d => { if (S.pts[d.k] > 0) { S.pts[d.k]--; renderBoard(); } },
   timer: toggleTimer,
   reset: () => { stopTimer(); S.secs = 0; S.timeUp = false; renderTimer(); },
-  newgame: () => { stopTimer(); Object.assign(S, { pts: {}, extra: {}, secs: 0, timeUp: false }); renderResult(); },
+  newgame: () => { stopTimer(); Object.assign(S, { pts: {}, extra: {}, secs: 0, timeUp: false }); renderBoard(); },
 };
 const saveCfg = () => { store.set('racha-cfg', S.cfg); render(); };
 
@@ -514,6 +528,8 @@ $('#addForm').addEventListener('submit', e => {
     anim(`[data-row]:nth-child(-n+${names.length})`, [{ opacity: 0, transform: 'translateX(-20px)' }, { opacity: 1, transform: 'none' }], { duration: 350 }, 40));
 });
 
+let wake;
+$('#board').addEventListener('close', () => { wake?.release(); wake = null; });
 $('#show').addEventListener('click', e => { if (e.target.id === 'show') e.target.close(); }); // toque fora fecha
 
 // quem tá com o grupo aberto vê o que os outros mudaram ao voltar pra aba

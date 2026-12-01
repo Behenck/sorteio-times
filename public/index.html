@@ -78,6 +78,7 @@ h1,h2,h3{font-family:var(--display);margin:0}
 
 .list{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow:auto;overscroll-behavior:contain}
 .prow{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 14px;border-radius:14px;background:var(--bg)}
+.prow .num{flex:none;min-width:22px;font-weight:700;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .prow .nm{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dots{display:flex;gap:4px;align-items:center;height:44px;padding:0 10px;border-radius:10px}
 .dots:hover,.x:hover{background:var(--soft)}
@@ -88,6 +89,13 @@ h1,h2,h3{font-family:var(--display);margin:0}
 
 .set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 16px;background:var(--bg);border-radius:16px}
 .set b{display:block}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 16px;border-radius:16px;background:var(--bg);transition:background .15s}
+.more summary::-webkit-details-marker{display:none}
+.more summary:hover{background:var(--soft)}
+.more summary b{display:block}
+.more summary i{flex:none;width:12px;height:12px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-3px) rotate(45deg);transition:transform .25s var(--pop);margin-right:6px}
+.more[open] summary i{transform:translateY(3px) rotate(225deg)}
+.more[open] #settings2{animation:rise .35s var(--pop)}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:44px;height:44px;border-radius:12px;background:#fff;font-size:22px;font-weight:700}
 .step button:active{transform:scale(.92)}
@@ -177,6 +185,14 @@ dialog.show[open]{animation:rise .45s var(--pop)}
   dialog.show::backdrop{display:none}
   .st{break-inside:avoid;border:1px solid var(--line)}
 }
+dialog.board{border:none;padding:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+dialog.board[open]{animation:fade .25s ease-out}
+dialog.board::backdrop{background:var(--bg)}
+.board-in{max-width:1120px;margin:0 auto;padding:clamp(12px,3vw,32px);padding-bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.board-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.board-top h2{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.02em}
+.board .ctrl{justify-content:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px}
+@keyframes fade{from{opacity:0}}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px #2b1b1440;z-index:60;max-width:calc(100% - 32px);width:max-content;text-align:center}
 .cf{position:fixed;top:55vh;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:50}
 .spin{display:inline-block;animation:spin .6s linear infinite}
@@ -272,6 +288,10 @@ dialog.show[open]{animation:rise .45s var(--pop)}
       <h2>Partida</h2>
       <div id="sports" class="chips"></div>
       <div id="settings" style="display:flex;flex-direction:column;gap:10px"></div>
+      <details class="more">
+        <summary><span><b>Pontos e tempo</b><span id="moreSum" class="small mute"></span></span><i aria-hidden="true"></i></summary>
+        <div id="settings2" style="display:flex;flex-direction:column;gap:10px;padding-top:10px"></div>
+      </details>
       <button id="drawBtn" class="big" data-a="draw">Sortear times</button>
       <span class="mute small" style="text-align:center">Os times saem equilibrados pela soma dos níveis.</span>
     </section>
@@ -302,6 +322,16 @@ dialog.show[open]{animation:rise .45s var(--pop)}
       <button class="pill" data-a="copyLink">Copiar link</button>
       <button class="pill" data-a="pdf">Salvar PDF</button>
     </div>
+  </div>
+</dialog>
+
+<dialog id="board" class="board" aria-labelledby="boardTitle">
+  <div class="board-in">
+    <div class="board-top">
+      <button class="pill" data-a="closeBoard">← Voltar</button>
+      <div><h2 id="boardTitle"></h2><span id="boardSub" class="small mute"></span></div>
+    </div>
+    <div id="boardBody" style="display:flex;flex-direction:column;gap:16px"></div>
   </div>
 </dialog>
 
